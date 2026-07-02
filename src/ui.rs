@@ -183,9 +183,35 @@ pub fn clear_line(frame: &mut Frame, area: Rect) {
     frame.render_widget(Paragraph::new(line), area);
 }
 
-pub fn render_sequence_header(frame: &mut Frame, area: Rect, current: usize, total: usize) {
+/// Render the status header.
+///
+/// `timer_part` is `Some((current, total))` for a numbered timer in a sequence.
+/// `cycle_info` is `Some((current_cycle, total_cycles))` when looping, where
+/// `total_cycles` is `None` for an infinite loop.
+pub fn render_header(
+    frame: &mut Frame,
+    area: Rect,
+    timer_part: Option<(usize, usize)>,
+    cycle_info: Option<(u64, Option<u64>)>,
+) {
+    let mut text = String::new();
+
+    if let Some((current, total)) = timer_part {
+        text.push_str(&format!("Timer {current}/{total}"));
+    }
+
+    if let Some((current, total)) = cycle_info {
+        if !text.is_empty() {
+            text.push_str(" · ");
+        }
+        match total {
+            Some(n) => text.push_str(&format!("Cycle {current}/{n}")),
+            None => text.push_str(&format!("Cycle {current}")),
+        }
+    }
+
     let line = Line::from(vec![Span::styled(
-        format!("Timer {current}/{total}"),
+        text,
         Style::default().add_modifier(Modifier::BOLD),
     )]);
     frame.render_widget(Paragraph::new(pad_line(line, area.width)), area);

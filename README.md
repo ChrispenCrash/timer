@@ -11,6 +11,7 @@ Timer is a small CLI, similar to the `sleep` everyone already knows and loves, w
 - named timers
 - multiple consecutive timers (pomodoro-style sequences)
 - optional parallel mode for running multiple timers at once
+- recurrent mode to loop timers a fixed number of times or forever
 
 ## Usage
 
@@ -19,6 +20,7 @@ timer <duration>
 timer -n <name> <duration>
 timer <name:duration> [<name:duration> ...]
 timer -p <name:duration> [<name:duration> ...]
+timer -r [<count>] <name:duration> [<name:duration> ...]
 timer --help
 ```
 
@@ -50,6 +52,31 @@ To run all timers at the same time instead, use `-p` / `--parallel`:
 ```sh
 timer -p Work:25m Break:5m
 ```
+
+### Recurrent timers
+
+Use `-r` / `--recurrent` to loop the whole sequence. Provide a count right after
+the flag to repeat that many times:
+
+```sh
+timer -r 2 Work:40m Break:10m
+```
+
+This runs the `Work` timer, then the `Break` timer, then `Work`, then `Break`
+(the sequence twice).
+
+Omit the count to loop forever until you quit:
+
+```sh
+timer -r Work:40m Break:10m
+```
+
+This alternates `Work` and `Break` indefinitely. A running cycle counter is shown
+in the header (e.g. `Cycle 1/2`, or just `Cycle 1` when looping forever).
+
+The count must be a bare integer placed immediately after `-r`. Recurrent mode
+works with a single timer too, e.g. `timer -r 3 5m` runs a 5-minute timer three
+times.
 
 ### Keys
 
